@@ -1,10 +1,10 @@
-# Server-Driven Streak & Gamification Engine (SQL Server + .NET 8 + Flutter)
+# Server-Driven Streak & Gamification Engine (SQL Server + .NET 10 + Flutter)
 
-In a subscription/check-in app with `~25,000 active users`, retention almost directly translate into revenue. So `"How do we make user visit more often"` and keep their engagement?
+In a subscription/check-in app with `under 100k active users`, retention almost directly translate into revenue. So `"How do we make user visit more often"` and keep their engagement?
 
-This repo is a bit different from my average repos, because... Usually I got requirements to fullfill, or issues to solve. But in this repo, the starting point is a really loose idea. Just a simple abstract `"How do we make user visit more often?"` instead of usual solid starting point like `"I need the app to allow multiple login, cut the OTP cost down, while migrating Postgres to SQL-Server"`. So this entire requirements and issues come from me. This is an architectural take, plus business decision and concept.
+This repo is a bit different from my average repos, because... Usually I got solid requirements to fullfill, or list of issues to solve. But in this repo, the starting point is a really loose idea. Just a simple abstract `"How do we make user visit more often?"` instead of usual solid starting point like `"I need the app to allow multiple login, cut the OTP cost down, while migrating Postgres to SQL-Server"`. So this entire requirements and issues come from me (I proposed then solved them). This is an architectural take, plus business decision and concept.
 
-So my answer was gamification through a `weekly streak`. 
+Well... my answer was gamification through a `weekly streak`. 
 
 But gamification means, you should be able to rewarrd and punish the users --or it's not a game then. But how? I proposed that each reward and punishment, to be solid, should fulfill these:
 
@@ -31,7 +31,7 @@ Translating to my `weekly streak` proposal, I need to answer these questions bef
 
 ## Context & Constraints
 
-- **Business goal**: Without extra company cost, try to `drive higher visit frequency` in a physical-visit subscription app (`~25,000 active users`).
+- **Business goal**: Without extra company cost, try to `drive higher visit frequency` in a physical-visit subscription app (`under 100k active users`).
 - **Team constraints**: From the entire department, only 2 people assigned to the app (`Me` on BE + critical FE wiring, 1 `FE dev` on UI finalization and release). `~75%` of the wider team knows SQL Server + C#/VB, so keeping business logic `Procedure Centric` lets more of us maintain it when needed.
 
 ---
@@ -69,7 +69,7 @@ flowchart LR
         GRACE --> TODAY["Today UI Components (Flame, texts)"]
     end
 
-    FLAGS --> DTO["streak_card_DTO (.NET 8 API)"]
+    FLAGS --> DTO["streak_card_DTO (.NET 10 API)"]
     THEMES --> DTO
     TODAY --> DTO
     DTO --> APP["Flutter Dumb Renderer (Streak_card, Streak_history)"]
@@ -207,7 +207,7 @@ final List<Widget> dayBadges = (data.days ?? []).map((day) {
 
 ## Tradeoffs & Known Limits
 
-- **Compute-on-read vs cached streak column**: Aggregating `t_checkin` on each card load guarantees zero drift when check-ins are edited, at the cost of a small indexed scan per user. At `~25k` users scoped to `check_in >= @launch_date`, it stays sub-millisecond with a **covering index**. at millions of users, I think a `materialized weekly summary table` would do better (with drift tradeoff). To compensate the expensivenes, beside a proper indexing, I implemented debouncer + caching mechanism so hammering API is more unlikely.
+- **Compute-on-read vs cached streak column**: Aggregating `t_checkin` on each card load guarantees zero drift when check-ins are edited, at the cost of a small indexed scan per user. At `under 100k` users scoped to `check_in >= @launch_date`, it stays sub-millisecond with a **covering index**. at millions of users, I think a `materialized weekly summary table` would do better (with drift tradeoff). To compensate the expensivenes, beside a proper indexing, I implemented debouncer + caching mechanism so hammering API is more unlikely.
 - **Themes still need client assets for brand-new visuals**: Server controls unlock thresholds, copy, lock state, and ordering immediately, **but** adding a completely new custom shader/gradient still requires a mobile release. Mitigated by shipping a batch of themes upfront and clamping on old builds --anyway, this is more rare to happen.
 - **Coupled UI contract**: Moving display flags (`is_dying`, `is_freeze`, `is_ok`/`is_warning`/`is_error`) to the server means backend owns some UX vocabulary -- worth so we can apply quick hotfixes, also, to get more hands to maintain the feature due to my `team constraints` I've talked about.
 - **Historical Streak is Not Stored**. Try answer this question: "We change the streak from minimum 1x/week to 2x/week, how we keep old streak count stays for users with 1x/week in their history?" Well... It is still mathematically calculable by creating separate batch for the new period, then `UNION ALL` them at the end. Ofcourse, this is not optimal as an approach and need IT ticket to do the change. This was ok due to our scale and resources. That's why, for more serious system where streak is a core feature (not just an add-on like ours), I think a `materialized weekly summary table` will scale better (with drift as natural tradeoff, it's solvable also anyway with regular sync or whatever once you really think about it)
@@ -217,5 +217,5 @@ final List<Widget> dayBadges = (data.days ?? []).map((day) {
 ## Repository Layout
 
 - [sql/](sql/) -- Example of weekly bucketing & grace-skip streak calculation procedure (Don't expect to be runnable, not maintained).
-- [net8/](net8/) -- Mock `streak` API shape (mainly the DTO)
+- [net/](net/) -- Mock `streak` API shape (mainly the DTO)
 - [dart/](dart/) -- Overall view of the Flutter dumb-renderer `Streak_card` widget.
