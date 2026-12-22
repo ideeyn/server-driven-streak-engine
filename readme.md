@@ -21,7 +21,7 @@ PUNISHMENT
 
 Translating to my `weekly streak` proposal, I need to answer these questions before designing the API:
 
-1. The bare minimum is clear, `1x/week` to keep streak alive. But then how do I reward users who visit `5x/week` vs `1x/week` without [A] adding extra cost to the company (andd they will directly trash my proposal) or [B] cluttering the UI and weakening the signature branding or [C] making the achievement meaningless by score-inflation?
+1. The bare minimum is clear, `1x/week` to keep streak alive. But then how do I reward users who visit `5x/week` vs `1x/week` without [A] adding extra cost to the company (which wouldn't get approved) or [B] cluttering the UI and weakening the signature branding or [C] making the achievement meaningless by score-inflation?
 2. How do I make the streak forgiving enough not to punish a sick-week or busy-week, without making it so loose that it loses urgency?
 3. How do I ship all of this with **zero new database tables** and without waiting on AppStore / PlayStore reviews every time company needs to tweak a rule?
 
